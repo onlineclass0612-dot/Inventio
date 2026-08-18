@@ -1,0 +1,502 @@
+{
+	"info": {
+		"_postman_id": "9b1d3a4e-1289-4e78-bc82-e8c187f53a99",
+		"name": "Inventio Enterprise Inventory API",
+		"description": "Production-grade REST API collection for Inventio SaaS Inventory Management Dashboard.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://127.0.0.1:8000/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [
+			{
+				"key": "token",
+				"value": "{{token}}",
+				"type": "string"
+			}
+		]
+	},
+	"item": [
+		{
+			"name": "1. Authentication",
+			"item": [
+				{
+					"name": "Login (Admin) - Auto Sets Token",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.success && jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.token);",
+									"    console.log('Bearer token saved to collection variable:', jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@inventio.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Login (Staff)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"var jsonData = pm.response.json();",
+									"if (jsonData.success && jsonData.data && jsonData.data.token) {",
+									"    pm.collectionVariables.set('token', jsonData.data.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"auth": { "type": "noauth" },
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"staff@inventio.com\",\n    \"password\": \"password123\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/login",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "login"]
+						}
+					}
+				},
+				{
+					"name": "Get Authenticated User (Me)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/me",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "me"]
+						}
+					}
+				},
+				{
+					"name": "Update Profile",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Alex Rivera Senior\",\n    \"email\": \"admin@inventio.com\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/auth/profile",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "profile"]
+						}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/auth/logout",
+							"host": ["{{baseUrl}}"],
+							"path": ["auth", "logout"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "2. Dashboard Analytics",
+			"item": [
+				{
+					"name": "Get KPI Stats",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard/stats",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard", "stats"]
+						}
+					}
+				},
+				{
+					"name": "Get Chart Datasets (Recharts)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard/charts",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard", "charts"]
+						}
+					}
+				},
+				{
+					"name": "Get Recent Activity Feed",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/dashboard/recent-activity?limit=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["dashboard", "recent-activity"],
+							"query": [
+								{ "key": "limit", "value": "10" }
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "3. Products",
+			"item": [
+				{
+					"name": "Get Products (Paginated)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products?page=1&per_page=10",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"],
+							"query": [
+								{ "key": "page", "value": "1" },
+								{ "key": "per_page", "value": "10" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Search & Filter Products",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products?search=MacBook&status=in_stock&sort_by=stock&sort_order=desc",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"],
+							"query": [
+								{ "key": "search", "value": "MacBook" },
+								{ "key": "status", "value": "in_stock" },
+								{ "key": "sort_by", "value": "stock" },
+								{ "key": "sort_order", "value": "desc" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Get Low Stock Items",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products/low-stock",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "low-stock"]
+						}
+					}
+				},
+				{
+					"name": "Get Single Product",
+					"request": {
+						"method": "GET",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" }
+						],
+						"url": {
+							"raw": "{{baseUrl}}/products/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "1"]
+						}
+					}
+				},
+				{
+					"name": "Create Product (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_code\": \"SKU-NEW-ASUS-4090\",\n    \"name\": \"ASUS ROG Zephyrus G16 (RTX 4090 / 32GB)\",\n    \"category_id\": 1,\n    \"supplier_id\": 2,\n    \"purchase_price\": 2400.00,\n    \"selling_price\": 3199.00,\n    \"stock\": 15,\n    \"min_stock\": 5,\n    \"description\": \"OLED 240Hz flagship gaming and dev machine\",\n    \"image_url\": \"https://images.unsplash.com/photo-1593642632823-8f785ba67e45?w=500\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products",
+							"host": ["{{baseUrl}}"],
+							"path": ["products"]
+						}
+					}
+				},
+				{
+					"name": "Update Product (Admin)",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_code\": \"SKU-APP-M3MAX\",\n    \"name\": \"MacBook Pro 16\\\" M3 Max (36GB / 1TB SSD - Space Black)\",\n    \"category_id\": 1,\n    \"supplier_id\": 1,\n    \"purchase_price\": 2850.00,\n    \"selling_price\": 3599.00,\n    \"stock\": 38,\n    \"min_stock\": 10,\n    \"description\": \"Updated pricing and specs\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products/1",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "1"]
+						}
+					}
+				},
+				{
+					"name": "Bulk Delete Products (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"ids\": [9999]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/products/bulk-delete",
+							"host": ["{{baseUrl}}"],
+							"path": ["products", "bulk-delete"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "4. Master Data (Categories & Suppliers)",
+			"item": [
+				{
+					"name": "Get Categories",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/categories", "host": ["{{baseUrl}}"], "path": ["categories"] }
+					}
+				},
+				{
+					"name": "Create Category (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Smart Home & IoT\",\n    \"description\": \"Enterprise IoT sensors and connected office smart devices\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/categories", "host": ["{{baseUrl}}"], "path": ["categories"] }
+					}
+				},
+				{
+					"name": "Get Suppliers",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/suppliers", "host": ["{{baseUrl}}"], "path": ["suppliers"] }
+					}
+				},
+				{
+					"name": "Create Supplier (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Samsung Enterprise Semiconductor\",\n    \"contact_person\": \"Min-jun Park\",\n    \"phone\": \"+82 2 2255 0114\",\n    \"email\": \"minjun@samsung-b2b.kr\",\n    \"address\": \"129 Samsung-ro, Yeongtong-gu, Suwon-si, Gyeonggi-do\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/suppliers", "host": ["{{baseUrl}}"], "path": ["suppliers"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "5. Inbound Logistics (Stock In / Receive)",
+			"item": [
+				{
+					"name": "Get Incoming Goods List",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/incoming-goods", "host": ["{{baseUrl}}"], "path": ["incoming-goods"] }
+					}
+				},
+				{
+					"name": "Receive Incoming Stock (Atomic Increment)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": 1,\n    \"supplier_id\": 1,\n    \"quantity\": 20,\n    \"unit_cost\": 2850.00,\n    \"incoming_date\": \"2026-08-16\",\n    \"notes\": \"Direct pallet delivery verified via bay 4\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/incoming-goods", "host": ["{{baseUrl}}"], "path": ["incoming-goods"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "6. Outbound Logistics (Stock Out / Dispatch)",
+			"item": [
+				{
+					"name": "Get Outgoing Goods List",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/outgoing-goods", "host": ["{{baseUrl}}"], "path": ["outgoing-goods"] }
+					}
+				},
+				{
+					"name": "Dispatch Outgoing Stock (Atomic Decrement)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": 1,\n    \"quantity\": 5,\n    \"unit_price\": 3499.00,\n    \"recipient\": \"Machine Learning Research Cluster\",\n    \"outgoing_date\": \"2026-08-16\",\n    \"notes\": \"Approved requisition order #REQ-9021\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/outgoing-goods", "host": ["{{baseUrl}}"], "path": ["outgoing-goods"] }
+					}
+				},
+				{
+					"name": "Test Overdraw Guard (Expecting 422 Error)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"product_id\": 1,\n    \"quantity\": 999999,\n    \"recipient\": \"Unauthorized Overdraw Attempt\",\n    \"outgoing_date\": \"2026-08-16\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/outgoing-goods", "host": ["{{baseUrl}}"], "path": ["outgoing-goods"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "7. Transactions & Audit Ledger",
+			"item": [
+				{
+					"name": "Get Transactions Ledger",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/transactions?page=1&per_page=15", "host": ["{{baseUrl}}"], "path": ["transactions"], "query": [{ "key": "page", "value": "1" }, { "key": "per_page", "value": "15" }] }
+					}
+				},
+				{
+					"name": "Export Transactions CSV",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "text/csv", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/transactions/export/csv", "host": ["{{baseUrl}}"], "path": ["transactions", "export", "csv"] }
+					}
+				}
+			]
+		},
+		{
+			"name": "8. User Management (Admin Only)",
+			"item": [
+				{
+					"name": "Get Users",
+					"request": {
+						"method": "GET",
+						"header": [{ "key": "Accept", "value": "application/json", "type": "text" }],
+						"url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+					}
+				},
+				{
+					"name": "Create New Staff User (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Accept", "value": "application/json", "type": "text" },
+							{ "key": "Content-Type", "value": "application/json", "type": "text" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Taylor Swift (Warehouse Staff)\",\n    \"email\": \"taylor.s@inventio.com\",\n    \"password\": \"password123\",\n    \"role\": \"staff\"\n}"
+						},
+						"url": { "raw": "{{baseUrl}}/users", "host": ["{{baseUrl}}"], "path": ["users"] }
+					}
+				}
+			]
+		}
+	]
+}
